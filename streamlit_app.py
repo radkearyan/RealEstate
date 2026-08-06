@@ -18,7 +18,7 @@ unique_statezips = preprocessing_info['unique_statezips']
 st.title('House Price Prediction App')
 st.write('Enter the details of the house to get a price prediction.')
 
-# --- Input Features --- 
+# --- Input Features ---
 
 st.header('House Details')
 
@@ -43,13 +43,13 @@ prediction_date = st.date_input('Prediction Date', datetime.now().date())
 city = st.selectbox('City', sorted(unique_cities))
 statezip = st.selectbox('Statezip', sorted(unique_statezips))
 
-# --- Preprocessing Function --- 
+# --- Preprocessing Function ---
 
 def preprocess_input(bedrooms, bathrooms, sqft_living, sqft_lot, floors,
                      waterfront, view, condition, sqft_above, sqft_basement,
                      yr_built, yr_renovated, prediction_date, city, statezip,
                      model_features, unique_cities, unique_statezips):
-    
+
     # Create a dictionary from inputs
     input_data = {
         'bedrooms': bedrooms,
@@ -67,20 +67,20 @@ def preprocess_input(bedrooms, bathrooms, sqft_living, sqft_lot, floors,
         'city': city,
         'statezip': statezip
     }
-    
+
     # Convert to DataFrame
     input_df = pd.DataFrame([input_data])
-    
+
     # Extract time-based features from prediction_date
     input_df['year'] = prediction_date.year
     input_df['month'] = prediction_date.month
     input_df['day'] = prediction_date.day
     input_df['dayofweek'] = prediction_date.weekday() # Monday=0, Sunday=6
     input_df['dayofyear'] = prediction_date.timetuple().tm_yday
-    
+
     # One-hot encode city and statezip, ensuring all possible columns are present
     # (even if not in current input)
-    
+
     # Create dummy columns for all unique cities and statezips found during training
     for c in unique_cities:
         if f'city_{c}' not in input_df.columns:
@@ -93,7 +93,7 @@ def preprocess_input(bedrooms, bathrooms, sqft_living, sqft_lot, floors,
     if f'city_{city}' in input_df.columns:
         input_df[f'city_{city}'] = 1
     if f'statezip_{statezip}' in input_df.columns:
-        input_df[f'statezip_{statezip}'] = 1
+        input_df[f'statezip_{sz}'] = 1
 
     # Drop the original 'city' and 'statezip' columns after encoding
     input_df = input_df.drop(columns=['city', 'statezip'])
@@ -107,7 +107,7 @@ def preprocess_input(bedrooms, bathrooms, sqft_living, sqft_lot, floors,
 
     return final_input_df
 
-# --- Prediction --- 
+# --- Prediction ---
 
 if st.button('Predict Price'):
     processed_input = preprocess_input(
@@ -115,6 +115,6 @@ if st.button('Predict Price'):
         view, condition, sqft_above, sqft_basement, yr_built, yr_renovated,
         prediction_date, city, statezip, model_features, unique_cities, unique_statezips
     )
-    
+
     prediction = model.predict(processed_input)[0]
     st.success(f'Predicted House Price: ${prediction:,.2f}')
